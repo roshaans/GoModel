@@ -54,6 +54,10 @@ func (h *Handler) RegisterRoutes(g RouteRegistrar) {
 	g.POST("/budgets/reset-one", h.ResetBudget)
 	g.POST("/budgets/reset", h.ResetBudgets)
 
+	g.GET("/model-access", h.ListModelAccessPolicies)
+	g.PUT("/model-access", h.UpsertModelAccessPolicy)
+	g.DELETE("/model-access", h.DeleteModelAccessPolicy)
+
 	g.GET("/rate-limits", h.ListRateLimits)
 	g.PUT("/rate-limits", h.UpsertRateLimit)
 	g.DELETE("/rate-limits", h.DeleteRateLimit)

@@ -53,6 +53,7 @@ const (
 	subsystemUsage               = "usage"
 	subsystemBudgets             = "budgets"
 	subsystemRateLimits          = "rate limits"
+	subsystemModelAccess         = "model access"
 	subsystemBatch               = "batch store"
 	subsystemFileStore           = "file store"
 	subsystemResponseStore       = "response store"
@@ -127,6 +128,7 @@ func (a *App) shutdownOrder() []registeredSubsystem {
 		{name: subsystemBatch, close: closerOf(a.batch)},
 		{name: subsystemBudgets, close: closerOf(a.budgets)},
 		{name: subsystemRateLimits, close: closerOf(a.rateLimits)},
+		{name: subsystemModelAccess, close: closerOf(a.modelAccess)},
 		{name: subsystemUsage, close: closerOf(a.usage)},
 		{name: subsystemAudit, close: closerOf(a.audit)},
 		{name: subsystemStorage, close: closerOf(a.storage)},

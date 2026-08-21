@@ -14,6 +14,7 @@ type passthroughService struct {
 	logger                       auditlog.LoggerInterface
 	usageLogger                  usage.LoggerInterface
 	budgetChecker                BudgetChecker
+	modelAccessChecker           ModelAccessChecker
 	rateLimiter                  RateLimiter
 	pricingResolver              usage.PricingResolver
 	normalizePassthroughV1Prefix bool
@@ -40,7 +41,7 @@ func (s *passthroughService) ProviderPassthrough(c *echo.Context) error {
 			}
 		}
 	}
-	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker, rateLimitRoute{provider: info.ProviderName, model: info.Model})
+	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker, s.modelAccessChecker, rateLimitRoute{provider: info.ProviderName, model: info.Model})
 	if err != nil {
 		return handleError(c, err)
 	}

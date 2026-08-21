@@ -69,6 +69,10 @@ func TestRegisterRoutes_RegistersExpectedPaths(t *testing.T) {
 		"POST /admin/budgets/reset-one",
 		"POST /admin/budgets/reset",
 
+		"GET /admin/model-access",
+		"PUT /admin/model-access",
+		"DELETE /admin/model-access",
+
 		"GET /admin/rate-limits",
 		"PUT /admin/rate-limits",
 		"DELETE /admin/rate-limits",

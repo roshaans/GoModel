@@ -40,6 +40,7 @@ type translatedInferenceService struct {
 	logger                   auditlog.LoggerInterface
 	usageLogger              usage.LoggerInterface
 	budgetChecker            BudgetChecker
+	modelAccessChecker       ModelAccessChecker
 	rateLimiter              RateLimiter
 	pricingResolver          usage.PricingResolver
 	responseCache            *responsecache.ResponseCacheMiddleware
@@ -106,7 +107,7 @@ func (s *translatedInferenceService) dispatchChatCompletion(c *echo.Context, req
 	ctx := c.Request().Context()
 	requestID := requestIDFromContextOrHeader(c.Request())
 
-	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker,
+	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker, s.modelAccessChecker,
 		rateLimitRouteFromWorkflow(workflow).withFailovers(len(s.inference().FailoverSelectors(workflow))))
 	if err != nil {
 		return handleError(c, err)
@@ -292,7 +293,7 @@ func (s *translatedInferenceService) dispatchResponses(c *echo.Context, req *cor
 	ctx := c.Request().Context()
 	requestID := requestIDFromContextOrHeader(c.Request())
 
-	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker,
+	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker, s.modelAccessChecker,
 		rateLimitRouteFromWorkflow(workflow).withFailovers(len(s.inference().FailoverSelectors(workflow))))
 	if err != nil {
 		return handleError(c, err)
@@ -559,7 +560,7 @@ func (s *translatedInferenceService) Embeddings(c *echo.Context) error {
 	}
 	attachPreparedWorkflow(c, prepared.Context, prepared.Workflow)
 
-	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker, rateLimitRouteFromWorkflow(prepared.Workflow))
+	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker, s.modelAccessChecker, rateLimitRouteFromWorkflow(prepared.Workflow))
 	if err != nil {
 		return handleError(c, err)
 	}

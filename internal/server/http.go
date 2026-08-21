@@ -75,6 +75,7 @@ type Config struct {
 	AuditReader                     auditlog.Reader                        // Optional: audit lookup used for dashboard interaction continuations
 	UsageLogger                     usage.LoggerInterface                  // Optional: Usage logger for token tracking
 	BudgetChecker                   BudgetChecker                          // Optional: per-user-path budget checker
+	ModelAccessChecker              ModelAccessChecker                     // Optional: per-consumer model access policy checker
 	RateLimiter                     RateLimiter                            // Optional: per-user-path rate limiter
 	UsageSummarizer                 UsageSummarizer                        // Optional: usage aggregates for the self-service GET /v1/usage endpoint
 	PricingResolver                 usage.PricingResolver                  // Optional: Resolves pricing for cost calculation
@@ -181,6 +182,7 @@ func New(provider core.RoutableProvider, cfg *Config) *Server {
 	handler := newHandlerWithAuthorizer(provider, auditLogger, usageLogger, pricingResolver, modelResolver, modelAuthorizer, workflowPolicyResolver, failoverResolver, translatedRequestPatcher)
 	handler.budgetChecker = budgetChecker
 	if cfg != nil {
+		handler.modelAccessChecker = cfg.ModelAccessChecker
 		handler.rateLimiter = cfg.RateLimiter
 		handler.usageSummarizer = cfg.UsageSummarizer
 	}

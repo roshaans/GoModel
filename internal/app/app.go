@@ -34,6 +34,7 @@ import (
 	"github.com/enterpilot/gomodel/internal/live"
 	"github.com/enterpilot/gomodel/internal/llmclient"
 	"github.com/enterpilot/gomodel/internal/mcpgateway"
+	"github.com/enterpilot/gomodel/internal/modelaccess"
 	"github.com/enterpilot/gomodel/internal/pricingoverrides"
 	"github.com/enterpilot/gomodel/internal/providers"
 	"github.com/enterpilot/gomodel/internal/providers/health"
@@ -59,6 +60,7 @@ type App struct {
 	usage               *usage.Result
 	budgets             *budget.Result
 	rateLimits          *ratelimit.Result
+	modelAccess         *modelaccess.Result
 	batch               *batch.Result
 	fileStore           *filestore.Result
 	responseStore       *responsestore.Result
@@ -464,6 +466,15 @@ func New(ctx context.Context, cfg Config) (*App, error) {
 	app.rateLimits = rateLimitResult
 	app.register(subsystemRateLimits, ownedByShutdown, app.rateLimits.Close)
 
+	// Model access needs no enable toggle: with no policies configured every
+	// request stays unrestricted, so the subsystem is always on.
+	modelAccessResult, err := modelaccess.New(ctx, appCfg, sharedStorage)
+	if err != nil {
+		return fail("failed to initialize model access", err)
+	}
+	app.modelAccess = modelAccessResult
+	app.register(subsystemModelAccess, ownedByShutdown, app.modelAccess.Close)
+
 	// Initialize batch lifecycle storage.
 	var batchResult *batch.Result
 	batchResult, err = batch.New(ctx, sharedStorage)
@@ -772,6 +783,9 @@ func New(ctx context.Context, cfg Config) (*App, error) {
 	if rateLimitResult.Service != nil {
 		serverCfg.RateLimiter = rateLimitResult.Service
 	}
+	if modelAccessResult.Service != nil {
+		serverCfg.ModelAccessChecker = modelAccessResult.Service
+	}
 	if usageReader != nil {
 		serverCfg.UsageSummarizer = usageReader
 	}
@@ -812,6 +826,7 @@ func New(ctx context.Context, cfg Config) (*App, error) {
 			app.guardrails.Service,
 			budgetResult.Service,
 			rateLimitResult.Service,
+			modelAccessResult.Service,
 			taggingResult.Service,
 			app.runtimeSettings,
 			mcpResult,
@@ -1239,6 +1254,7 @@ func initAdmin(
 	guardrailService *guardrails.Service,
 	budgetService *budget.Service,
 	rateLimitService *ratelimit.Service,
+	modelAccessService *modelaccess.Service,
 	taggingService *tagging.Service,
 	runtimeSettingsService *runtimesettings.Service,
 	mcpResult *mcpgateway.Result,
@@ -1302,6 +1318,7 @@ func initAdmin(
 		admin.WithGuardrailService(guardrailService),
 		admin.WithBudgets(budgetService),
 		admin.WithRateLimits(rateLimitService),
+		admin.WithModelAccess(modelAccessService),
 		admin.WithQuotaTemplatesEnabled(quotaTemplatesEnabled),
 		admin.WithTagging(taggingService),
 		admin.WithRuntimeSettings(runtimeSettingsService),

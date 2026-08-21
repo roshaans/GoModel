@@ -193,7 +193,7 @@ func (s *translatedInferenceService) dispatchMessages(c *echo.Context, req *core
 	ctx := c.Request().Context()
 	requestID := requestIDFromContextOrHeader(c.Request())
 
-	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker,
+	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker, s.modelAccessChecker,
 		rateLimitRouteFromWorkflow(workflow).withFailovers(len(s.inference().FailoverSelectors(workflow))))
 	if err != nil {
 		return handleError(c, err)

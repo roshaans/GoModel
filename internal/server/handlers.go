@@ -36,6 +36,7 @@ type Handler struct {
 	logger                          auditlog.LoggerInterface
 	usageLogger                     usage.LoggerInterface
 	budgetChecker                   BudgetChecker
+	modelAccessChecker              ModelAccessChecker
 	rateLimiter                     RateLimiter
 	usageSummarizer                 UsageSummarizer
 	userPathHeaderName              string
@@ -157,6 +158,7 @@ func (h *Handler) translatedInference() *translatedInferenceService {
 			logger:                   h.logger,
 			usageLogger:              h.usageLogger,
 			budgetChecker:            h.budgetChecker,
+			modelAccessChecker:       h.modelAccessChecker,
 			rateLimiter:              h.rateLimiter,
 			pricingResolver:          h.pricingResolver,
 			responseCache:            h.responseCache,
@@ -284,6 +286,7 @@ func (h *Handler) passthrough() *passthroughService {
 		logger:                       h.logger,
 		usageLogger:                  h.usageLogger,
 		budgetChecker:                h.budgetChecker,
+		modelAccessChecker:           h.modelAccessChecker,
 		rateLimiter:                  h.rateLimiter,
 		pricingResolver:              h.pricingResolver,
 		normalizePassthroughV1Prefix: h.normalizePassthroughV1Prefix,

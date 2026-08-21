@@ -233,7 +233,7 @@ func TestEnforceAdmissionDefersSaturatedRouteToFailover(t *testing.T) {
 	route := rateLimitRoute{provider: "openai", model: "openai/gpt-4o"}.withFailovers(1)
 
 	c, _ := newRateLimitTestContext("/team")
-	first, err := enforceAdmission(c, service, checker, route)
+	first, err := enforceAdmission(c, service, checker, nil, route)
 	if err != nil {
 		t.Fatalf("first enforceAdmission() error = %v", err)
 	}
@@ -243,7 +243,7 @@ func TestEnforceAdmissionDefersSaturatedRouteToFailover(t *testing.T) {
 	first.release()
 
 	c2, _ := newRateLimitTestContext("/team")
-	second, err := enforceAdmission(c2, service, checker, route)
+	second, err := enforceAdmission(c2, service, checker, nil, route)
 	if err != nil {
 		t.Fatalf("second enforceAdmission() error = %v (saturated route must defer to failover)", err)
 	}
@@ -278,14 +278,14 @@ func TestEnforceAdmissionRejectsSaturatedRouteWithoutFailovers(t *testing.T) {
 	route := rateLimitRoute{provider: "openai", model: "openai/gpt-4o"}
 
 	c, _ := newRateLimitTestContext("/team")
-	adm, err := enforceAdmission(c, service, checker, route)
+	adm, err := enforceAdmission(c, service, checker, nil, route)
 	if err != nil {
 		t.Fatalf("first enforceAdmission() error = %v", err)
 	}
 	adm.release()
 
 	c2, _ := newRateLimitTestContext("/team")
-	if _, err := enforceAdmission(c2, service, checker, route); err == nil {
+	if _, err := enforceAdmission(c2, service, checker, nil, route); err == nil {
 		t.Fatal("saturated route without failovers admitted, want 429")
 	}
 }
@@ -297,14 +297,14 @@ func TestEnforceAdmissionNeverDefersConsumerBreaches(t *testing.T) {
 	route := rateLimitRoute{provider: "openai", model: "openai/gpt-4o"}.withFailovers(3)
 
 	c, _ := newRateLimitTestContext("/team")
-	adm, err := enforceAdmission(c, service, checker, route)
+	adm, err := enforceAdmission(c, service, checker, nil, route)
 	if err != nil {
 		t.Fatalf("first enforceAdmission() error = %v", err)
 	}
 	adm.release()
 
 	c2, _ := newRateLimitTestContext("/team")
-	_, err = enforceAdmission(c2, service, checker, route)
+	_, err = enforceAdmission(c2, service, checker, nil, route)
 	if err == nil {
 		t.Fatal("consumer breach with failovers admitted, want 429")
 	}

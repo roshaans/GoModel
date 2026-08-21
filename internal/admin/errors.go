@@ -12,6 +12,7 @@ import (
 	"github.com/enterpilot/gomodel/internal/budget"
 	"github.com/enterpilot/gomodel/internal/core"
 	"github.com/enterpilot/gomodel/internal/guardrails"
+	"github.com/enterpilot/gomodel/internal/modelaccess"
 	"github.com/enterpilot/gomodel/internal/pricingoverrides"
 	"github.com/enterpilot/gomodel/internal/ratelimit"
 	"github.com/enterpilot/gomodel/internal/virtualmodels"
@@ -23,6 +24,13 @@ func budgetServiceError(message string, err error) error {
 		return core.NewNotFoundError("budget not found").WithCode("budget_not_found")
 	}
 	return core.NewProviderError("budgets", http.StatusServiceUnavailable, message, err)
+}
+
+func modelAccessServiceError(message string, err error) error {
+	if errors.Is(err, modelaccess.ErrNotFound) {
+		return core.NewNotFoundError("model access policy not found").WithCode("model_access_policy_not_found")
+	}
+	return core.NewProviderError("model_access", http.StatusServiceUnavailable, message, err)
 }
 
 func rateLimitServiceError(message string, err error) error {

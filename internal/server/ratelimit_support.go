@@ -91,10 +91,16 @@ func (a admission) dispatchContext(ctx context.Context) context.Context {
 	return core.WithPrimaryRouteSaturated(ctx, a.saturatedRoute)
 }
 
-// enforceAdmission runs the shared admission sequence — rate limits first,
-// then budget. On a budget rejection the reservation is released here, so
-// callers never hold a concurrency slot for a refused request.
-func enforceAdmission(c *echo.Context, limiter RateLimiter, checker BudgetChecker, route rateLimitRoute) (admission, error) {
+// enforceAdmission runs the shared admission sequence — model access first,
+// then rate limits, then budget. Model access runs before the rate limit
+// acquisition so a policy-denied request never counts toward request windows
+// or holds a concurrency slot. On a budget rejection the reservation is
+// released here, so callers never hold a concurrency slot for a refused
+// request.
+func enforceAdmission(c *echo.Context, limiter RateLimiter, checker BudgetChecker, access ModelAccessChecker, route rateLimitRoute) (admission, error) {
+	if err := enforceModelAccess(c, access, route); err != nil {
+		return admission{release: noopRelease}, err
+	}
 	release, err := enforceRateLimit(c, limiter, route)
 	var saturated error
 	if err != nil {

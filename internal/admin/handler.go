@@ -20,6 +20,7 @@ import (
 	"github.com/enterpilot/gomodel/internal/failover"
 	"github.com/enterpilot/gomodel/internal/guardrails"
 	"github.com/enterpilot/gomodel/internal/live"
+	"github.com/enterpilot/gomodel/internal/modelaccess"
 	"github.com/enterpilot/gomodel/internal/pricingoverrides"
 	"github.com/enterpilot/gomodel/internal/providers"
 	"github.com/enterpilot/gomodel/internal/providers/health"
@@ -46,6 +47,7 @@ type Handler struct {
 	workflows           *workflows.Service
 	budgets             *budget.Service
 	rateLimits          *ratelimit.Service
+	modelAccess         *modelaccess.Service
 	tagging             *tagging.Service
 	runtimeSettings     *runtimesettings.Service
 	guardrails          guardrails.Catalog
@@ -301,6 +303,13 @@ func WithBudgets(service *budget.Service) Option {
 func WithRateLimits(service *ratelimit.Service) Option {
 	return func(h *Handler) {
 		h.rateLimits = service
+	}
+}
+
+// WithModelAccess enables model access policy administration endpoints.
+func WithModelAccess(service *modelaccess.Service) Option {
+	return func(h *Handler) {
+		h.modelAccess = service
 	}
 }
 

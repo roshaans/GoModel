@@ -39,6 +39,10 @@ type Config struct {
 	Session    SessionConfig    `yaml:"session"`
 	MCP        MCPConfig        `yaml:"mcp"`
 
+	// ModelAccess declares per-consumer model allow-lists. Always active: an
+	// empty config restricts nothing.
+	ModelAccess ModelAccessConfig `yaml:"model_access"`
+
 	// Extensions holds configuration owned by custom distributions. Core keeps
 	// the values opaque; an extension decodes its named section with
 	// LoadResult.DecodeExtension.
@@ -259,6 +263,9 @@ func Load() (*LoadResult, error) {
 		return nil, err
 	}
 	if err := validateRateLimitConfig(&cfg.RateLimits); err != nil {
+		return nil, err
+	}
+	if err := validateModelAccessConfig(&cfg.ModelAccess); err != nil {
 		return nil, err
 	}
 	cfg.Server.BasePath = NormalizeBasePath(cfg.Server.BasePath)

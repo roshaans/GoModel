@@ -65,7 +65,7 @@ func (s *translatedInferenceService) dispatchMessagesNative(c *echo.Context, req
 
 	s.observeLiveProviderAttempts(c, workflow)
 
-	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker, rateLimitRouteFromWorkflow(workflow))
+	adm, err := enforceAdmission(c, s.rateLimiter, s.budgetChecker, s.modelAccessChecker, rateLimitRouteFromWorkflow(workflow))
 	if err != nil {
 		return handleError(c, err)
 	}
